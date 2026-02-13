@@ -1,0 +1,105 @@
+// Elfa International Stock Platform — Database Schema
+// Using SQLite for simplicity; swap to PostgreSQL for Azure production
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String   // bcrypt hashed
+  name        String
+  company     String
+  country     String
+  phone       String?
+  whatsapp    String?
+  companyType String?  // manufacturer, wholesaler, mattress, other
+  volume      String?  // estimated monthly volume
+  role        String   @default("customer") // admin | customer
+  status      String   @default("pending")  // pending | approved | rejected
+  tier        String   @default("new")      // new | verified | trusted
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  orders      Order[]
+  waitlist    WaitlistEntry[]
+}
+
+model Fabric {
+  id          String   @id @default(cuid())
+  design      String   // e.g. "MILANO"
+  type        String   // e.g. "Chenille", "Woven Plain"
+  composition String
+  weight      String   // e.g. "380 GSM"
+  width       String   // e.g. "140 cm"
+  price       Float    // price per meter USD
+  description String?
+  gone        Boolean  @default(false) // true = Past Offers
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  colors      Color[]
+  orderItems  OrderItem[]
+  waitlist    WaitlistEntry[]
+}
+
+model Color {
+  id        String   @id @default(cuid())
+  name      String   // e.g. "Ivory"
+  hex       String   // e.g. "#F5F0E8"
+  imageUrl  String?  // uploaded fabric photo URL
+  available Int      // meters in stock
+  fabricId  String
+  fabric    Fabric   @relation(fields: [fabricId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+  waitlist   WaitlistEntry[]
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique // e.g. "ORD-2401"
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  status      String      @default("awaitingDeposit") // awaitingDeposit | confirmed | shipped | delivered | cancelled
+  tier        String      // tier at time of order
+  total       Float
+  holdExpires DateTime?   // for new customers: 48h auto-release
+  notes       String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fabricId   String
+  fabric     Fabric  @relation(fields: [fabricId], references: [id])
+  colorId    String
+  color      Color   @relation(fields: [colorId], references: [id])
+  quantity   Int     // total meters requested
+  secured    Int     // meters available at order time
+  waitlisted Int     // meters on waitlist
+  price      Float   // price per meter at order time
+  subtotal   Float
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  fabricId  String
+  fabric    Fabric   @relation(fields: [fabricId], references: [id])
+  colorId   String
+  color     Color    @relation(fields: [colorId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  quantity  Int      // meters wanted
+  status    String   @default("waiting") // waiting | notified | expired | fulfilled
+  orderId   String?  // linked order if from a partial order
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

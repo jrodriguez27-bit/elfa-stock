@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --teal: #0F766E;
+  --teal-dark: #134E4A;
+  --teal-light: #14B8A6;
+  --cream: #FFFBF5;
+  --cream-dark: #F5EDE3;
+  --gold: #C6973F;
+  --charcoal: #1F2937;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--cream);
+  color: var(--charcoal);
+  margin: 0;
+}
+
+/* Smooth transitions */
+* { box-sizing: border-box; }
+a, button { transition: all 0.15s ease; }
+input, select, textarea {
+  font-family: inherit;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--teal) !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+}
