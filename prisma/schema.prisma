@@ -1,8 +1,8 @@
 // Elfa International Stock Platform — Database Schema
-// Using SQLite for simplicity; swap to PostgreSQL for Azure production
+// Using Neon PostgreSQL
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
